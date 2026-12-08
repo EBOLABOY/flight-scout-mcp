@@ -1,0 +1,18 @@
+{
+  "claude_desktop_or_cursor_streamable_http": {
+    "mcpServers": {
+      "flight-scout": {
+        "type": "streamable-http",
+        "url": "https://www.izlx.de/mcp",
+        "headers": {
+          "X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"
+        }
+      }
+    }
+  },
+  "claude_code_cli": "claude mcp add --transport http flight-scout https://www.izlx.de/mcp --header \"X-API-Key: YOUR_FLIGHT_SCOUT_API_KEY\"",
+  "anonymous_airport_lookup_test": {
+    "url": "https://www.izlx.de/mcp",
+    "note": "initialize, tools/list, and search_airports work anonymously without X-API-Key."
+  }
+}
