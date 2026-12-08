@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "de.izlx/flight-scout",
-  "title": "Flight Scout — Live Flight & Hidden-City Search",
-  "description": "Real-time flight search, lowest-fare calendar, and hidden-city (skiplagging) finder across 10 currencies with carry-on & max-layover guardrails and direct airline/OTA booking links.",
+  "title": "Flight Scout \u2014 Live Flight & Hidden-City Search",
+  "description": "Real-time flight & hidden-city (skiplagging) finder in 10 currencies with carry-on/layover guards",
   "version": "1.0.3",
   "websiteUrl": "https://www.izlx.de",
   "repository": {
@@ -13,7 +13,9 @@
     {
       "src": "https://www.izlx.de/icon.png",
       "mimeType": "image/png",
-      "sizes": ["512x512"]
+      "sizes": [
+        "512x512"
+      ]
     }
   ],
   "remotes": [
