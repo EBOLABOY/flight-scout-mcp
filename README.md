@@ -45,6 +45,58 @@ Point any Streamable HTTP MCP client at `https://www.izlx.de/mcp`:
 }
 ```
 
+### Cline: direct remote HTTP
+
+In Cline, open **MCP Servers → Configure** and add this entry to the `mcpServers` object. Cline's documented transport value is **`streamableHttp`**:
+
+```json
+{
+  "mcpServers": {
+    "flight-scout": {
+      "type": "streamableHttp",
+      "url": "https://www.izlx.de/mcp",
+      "headers": {
+        "X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}
+```
+
+Leave `autoApprove` empty to review tool calls in the client. API keys are required for flight-search tools; the anonymous discovery and airport tool do not require a key.
+
+### Clients with local stdio only: mcp-remote
+
+Install Node.js 18 or later, then use the upstream [`mcp-remote`](https://github.com/geelen/mcp-remote) bridge in a client that supports local `command` / `args` MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "flight-scout": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://www.izlx.de/mcp",
+        "--transport",
+        "http-only",
+        "--header",
+        "X-API-Key:${FLIGHT_SCOUT_API_KEY}"
+      ],
+      "env": {
+        "FLIGHT_SCOUT_API_KEY": "YOUR_FLIGHT_SCOUT_API_KEY"
+      }
+    }
+  }
+}
+```
+
+The bridge substitutes the environment variable. The header argument intentionally contains no space around `:` to follow the upstream Windows compatibility guidance. Keep the real key in your local client configuration or secret store. Use a current `mcp-remote` release; `http-only` selects the hosted Streamable HTTP transport.
+
+These two configuration examples were checked against [Cline's official MCP documentation](https://docs.cline.bot/mcp/mcp-overview) and the [upstream mcp-remote README](https://github.com/geelen/mcp-remote) on **2026-12-11**. We verified the hosted endpoint's anonymous `initialize` and `tools/list` responses, but did not perform a GUI-client test or execute a paid flight search for this documentation update.
+
 ### Claude Code CLI
 
 ```bash
