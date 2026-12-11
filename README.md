@@ -62,7 +62,7 @@ claude mcp add --transport http flight-scout https://www.izlx.de/mcp \
 |---|---:|---|---|
 | `search_airports` | `0` units (no key) | `query`, `locale` | Resolve city names or partial codes to 3-letter IATA airport codes |
 | `search_flights` | `1` unit | `origin`, `destination`, `date`, `currency`, `baggage_filter`, `max_layover_minutes`, `with_booking_summary` | Search regular one-way or round-trip flights with baggage/layover filters and booking links |
-| `get_fare_calendar` | `3` units | `origin`, `destination`, `date_start`, `date_end`, `currency` | Find the cheapest departure dates across a flexible window |
+| `search_fare_calendar` | `3` units | `origin`, `destination`, `date_start`, `date_end`, `currency` | Find the cheapest departure dates across a flexible window |
 | `search_hidden_city_flights` | `15` units | `origin`, `destination`, `date`, `max_destinations`, `carry_on_only`, `max_layover_minutes`, `with_booking_summary` | Compare nonstop baseline vs. hidden-city (skiplagging) itineraries with carry-on & pre-exit layover guardrails |
 
 ---
@@ -111,7 +111,7 @@ Before booking any hidden-city itinerary, always follow these rules:
 - **API / MCP Free Tier:** 100 Flight Units / month
 - **Plus (\$15/mo):** 1,500 Flight Units / month, 20-city deep scan
 - **Pro (\$49/mo):** 6,000 Flight Units / month + \$0.012/unit metered overage, 40-city scan
-- **Support:** `amy.brandx@gmail.com`
+- **Support:** `hello@izlx.de`
 
 ---
 
