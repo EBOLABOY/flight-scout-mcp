@@ -1,27 +1,33 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "de.izlx/flight-scout",
-  "title": "Flight Scout \u2014 Live Flight & Hidden-City Search",
-  "description": "Real-time flight & hidden-city (skiplagging) finder in 10 currencies with carry-on/layover guards",
-  "version": "1.0.3",
-  "websiteUrl": "https://www.izlx.de",
+  "title": "Flight Scout",
+  "description": "Real-time hidden-city (skiplagging) and flight search across 10 markets with airline & OTA prices.",
+  "websiteUrl": "https://www.flightscout.fly",
   "repository": {
-    "url": "https://github.com/EBOLABOY/flight-scout-mcp",
+    "url": "https://github.com/EBOLABOY/flight-scout",
     "source": "github"
   },
   "icons": [
     {
-      "src": "https://www.izlx.de/icon.png",
+      "src": "https://www.flightscout.fly/icon.png",
       "mimeType": "image/png",
-      "sizes": [
-        "512x512"
-      ]
+      "sizes": ["512x512"]
     }
   ],
+  "version": "1.0.4",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://www.izlx.de/mcp"
+      "url": "https://www.flightscout.fly/mcp",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "Flight Scout API key (100 free Flight Units/mo at https://www.flightscout.fly/register)",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
     }
   ]
 }

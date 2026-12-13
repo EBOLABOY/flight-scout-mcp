@@ -8,11 +8,11 @@
 
 **Live flight search, lowest-fare calendars, and hidden-city (skiplagging) deals for Claude, Cursor, Windsurf, OpenClaw, and custom AI agents — across 10 global currencies with zero login wall on web.**
 
-- **Live Web App (No Login Required):** [https://www.izlx.de](https://www.izlx.de)
-- **Daily Verified Deals Board:** [https://www.izlx.de/deals](https://www.izlx.de/deals)
-- **Flight Scout vs. Skiplagged:** [https://www.izlx.de/alternatives/skiplagged](https://www.izlx.de/alternatives/skiplagged)
-- **Hosted Streamable HTTP MCP Endpoint:** `https://www.izlx.de/mcp`
-- **OpenAPI 3.1 Spec:** [https://www.izlx.de/openapi.json](https://www.izlx.de/openapi.json)
+- **Live Web App (No Login Required):** [https://www.flightscout.fly](https://www.flightscout.fly)
+- **Daily Verified Deals Board:** [https://www.flightscout.fly/deals](https://www.flightscout.fly/deals)
+- **Flight Scout vs. Skiplagged:** [https://www.flightscout.fly/alternatives/skiplagged](https://www.flightscout.fly/alternatives/skiplagged)
+- **Hosted Streamable HTTP MCP Endpoint:** `https://www.flightscout.fly/mcp`
+- **OpenAPI 3.1 Spec:** [https://www.flightscout.fly/openapi.json](https://www.flightscout.fly/openapi.json)
 
 ---
 
@@ -27,7 +27,7 @@
 
 ## Quickstart: Connect via MCP (10 Seconds)
 
-Point any Streamable HTTP MCP client at `https://www.izlx.de/mcp`:
+Point any Streamable HTTP MCP client at `https://www.flightscout.fly/mcp`:
 
 ### Claude Desktop / Cursor / Windsurf
 
@@ -36,7 +36,7 @@ Point any Streamable HTTP MCP client at `https://www.izlx.de/mcp`:
   "mcpServers": {
     "flight-scout": {
       "type": "streamable-http",
-      "url": "https://www.izlx.de/mcp",
+      "url": "https://www.flightscout.fly/mcp",
       "headers": {
         "X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"
       }
@@ -54,7 +54,7 @@ In Cline, open **MCP Servers → Configure** and add this entry to the `mcpServe
   "mcpServers": {
     "flight-scout": {
       "type": "streamableHttp",
-      "url": "https://www.izlx.de/mcp",
+      "url": "https://www.flightscout.fly/mcp",
       "headers": {
         "X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"
       },
@@ -79,7 +79,7 @@ Install Node.js 18 or later, then use the upstream [`mcp-remote`](https://github
       "args": [
         "-y",
         "mcp-remote",
-        "https://www.izlx.de/mcp",
+        "https://www.flightscout.fly/mcp",
         "--transport",
         "http-only",
         "--header",
@@ -100,11 +100,11 @@ These two configuration examples were checked against [Cline's official MCP docu
 ### Claude Code CLI
 
 ```bash
-claude mcp add --transport http flight-scout https://www.izlx.de/mcp \
+claude mcp add --transport http flight-scout https://www.flightscout.fly/mcp \
   --header "X-API-Key: YOUR_FLIGHT_SCOUT_API_KEY"
 ```
 
-> **Free Tier:** `initialize`, `tools/list`, and `search_airports` work **anonymously with no API key**. Sign up free at [https://www.izlx.de/register](https://www.izlx.de/register) for **100 free Flight Units/month** (no credit card required).
+> **Free Tier:** `initialize`, `tools/list`, and `search_airports` work **anonymously with no API key**. Sign up free at [https://www.flightscout.fly/register](https://www.flightscout.fly/register) for **100 free Flight Units/month** (no credit card required).
 
 ---
 
@@ -124,7 +124,7 @@ claude mcp add --transport http flight-scout https://www.izlx.de/mcp \
 Install the managed CLI skill in one command:
 
 ```bash
-curl -fsSL https://www.izlx.de/skill/install.sh | bash
+curl -fsSL https://www.flightscout.fly/skill/install.sh | bash
 ```
 
 Or use the included [skills/flight-scout/scripts/call_api.py](skills/flight-scout/scripts/call_api.py) directly:
@@ -159,14 +159,14 @@ Before booking any hidden-city itinerary, always follow these rules:
 
 ## Pricing & Links
 
-- **Web Search & Daily Deals:** Free, no account needed ([izlx.de](https://www.izlx.de) / [izlx.de/deals](https://www.izlx.de/deals))
+- **Web Search & Daily Deals:** Free, no account needed ([flightscout.fly](https://www.flightscout.fly) / [flightscout.fly/deals](https://www.flightscout.fly/deals))
 - **API / MCP Free Tier:** 100 Flight Units / month
 - **Plus (\$15/mo):** 1,500 Flight Units / month, 20-city deep scan
 - **Pro (\$49/mo):** 6,000 Flight Units / month + \$0.012/unit metered overage, 40-city scan
-- **Support:** `hello@izlx.de`
+- **Support:** `hello@flightscout.fly`
 
 ---
 
 ## Repository Scope & License
 
-This repository contains the **MIT-licensed** public MCP configuration manifests, CLI agent skill, documentation, and API examples for the hosted Flight Scout service (`https://www.izlx.de`).
+This repository contains the **MIT-licensed** public MCP configuration manifests, CLI agent skill, documentation, and API examples for the hosted Flight Scout service (`https://www.flightscout.fly`).

@@ -1,10 +1,10 @@
 ---
 name: flight-scout
 description: Search real-time regular flights, lowest fare calendars, and hidden-city (skiplagging) deals across 10 global currencies via the Flight Scout API, returning verified savings, safety guardrails, and direct booking links.
-homepage: https://www.izlx.de/skill
+homepage: https://www.flightscout.fly/skill
 metadata:
   openclaw:
-    homepage: https://www.izlx.de/skill
+    homepage: https://www.flightscout.fly/skill
     primaryEnv: FLIGHT_SCOUT_API_KEY
     requires:
       bins:
@@ -16,13 +16,13 @@ metadata:
 
 # Flight Scout Skill
 
-Live flight & hidden-city (skiplagging) search skill powered by the Flight Scout REST API (`https://www.izlx.de`). Also available as a Streamable HTTP MCP server at `https://www.izlx.de/mcp` (`de.izlx/flight-scout`).
+Live flight & hidden-city (skiplagging) search skill powered by the Flight Scout REST API (`https://www.flightscout.fly`). Also available as a Streamable HTTP MCP server at `https://www.flightscout.fly/mcp` (`de.izlx/flight-scout`).
 
 ## Setup & Environment
 
 `scripts/call_api.py` automatically loads `.env` from the skill root directory (explicit shell environment variables take precedence):
 
-- `FLIGHT_SCOUT_API_BASE_URL` (default `https://www.izlx.de`)
+- `FLIGHT_SCOUT_API_BASE_URL` (default `https://www.flightscout.fly`)
 - `FLIGHT_SCOUT_API_KEY` (free tier includes 100 Flight Units/month)
 - `FLIGHT_SCOUT_API_TIMEOUT_SECONDS` (default `45`)
 
@@ -67,7 +67,7 @@ python3 {baseDir}/scripts/call_api.py usage --period month
 ## Presenting Results to the User (Important)
 
 - Lead with a concise summary in the user's language (English or Chinese) instead of dumping raw JSON unless JSON is explicitly requested.
-- **Always surface clickable booking links** returned in `booking_summary.options[].url` (the `https://www.izlx.de/go/...` links) alongside `provider_name` and live price — and include `booking.trip_com` as fallback when present.
+- **Always surface clickable booking links** returned in `booking_summary.options[].url` (the `https://www.flightscout.fly/go/...` links) alongside `provider_name` and live price — and include `booking.trip_com` as fallback when present.
 - For regular flights: report price, currency, stops, duration, carrier/flight numbers, baggage rules (`fare_rules.cabin_baggage` / `checked_baggage`), and the direct booking link.
 - For hidden-city deals: clearly show the nonstop baseline vs. hidden-city price, dollar & percentage savings, the ticketed final airport vs. exit airport, the booking link, and the 3 mandatory rules:
   1. Carry-on bag only (checked bags go to the ticketed final destination).

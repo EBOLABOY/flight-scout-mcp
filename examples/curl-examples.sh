@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Replace with your free API key from https://www.izlx.de/register (100 free Flight Units/month)
+# Replace with your free API key from https://www.flightscout.fly/register (100 free Flight Units/month)
 API_KEY="${FLIGHT_SCOUT_API_KEY:-fs_live_replace_me}"
 
 # 1. Anonymous MCP tools/list (no API key required)
-curl -sS -X POST https://www.izlx.de/mcp \
+curl -sS -X POST https://www.flightscout.fly/mcp \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | head -c 500
 echo ""
 
 # 2. Regular flight search with checked-bag filter & max layover cap (1 Flight Unit)
-curl -sS -X POST https://www.izlx.de/v1/flights/search \
+curl -sS -X POST https://www.flightscout.fly/v1/flights/search \
   -H "Content-Type: application/json" \
   -H "X-API-Key: ${API_KEY}" \
   -d '{
@@ -31,7 +31,7 @@ curl -sS -X POST https://www.izlx.de/v1/flights/search \
 echo ""
 
 # 3. Hidden-city (skiplagging) search with carry-on guardrail (15 Flight Units)
-curl -sS -X POST https://www.izlx.de/v1/flights/hidden-city/search \
+curl -sS -X POST https://www.flightscout.fly/v1/flights/hidden-city/search \
   -H "Content-Type: application/json" \
   -H "X-API-Key: ${API_KEY}" \
   -d '{
