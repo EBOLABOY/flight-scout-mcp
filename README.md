@@ -111,6 +111,18 @@ On 2026-12-14 we verified keyless `initialize`, `search_airports`, and `search_f
 
 ---
 
+## Runnable AI Travel Agent Example (Zero Dependencies)
+
+Python 3.10+. The first two commands need no keys. The last uses `OPENAI_API_KEY` and may incur model charges.
+
+```sh
+python3 examples/travel_agent_mcp.py --check
+python3 examples/travel_agent_mcp.py --airports London
+python3 examples/travel_agent_mcp.py --ask "Which airports serve London?"
+```
+
+See the [example guide](examples/README.md) for fare searches, quotas and privacy notes.
+
 ## CLI Agent Skill (OpenClaw / Terminal Agents)
 
 Install the managed CLI skill in one command:
