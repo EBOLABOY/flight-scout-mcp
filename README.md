@@ -36,10 +36,7 @@ Point any Streamable HTTP MCP client at `https://www.flightscout.fly/mcp`:
   "mcpServers": {
     "flight-scout": {
       "type": "streamable-http",
-      "url": "https://www.flightscout.fly/mcp",
-      "headers": {
-        "X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"
-      }
+      "url": "https://www.flightscout.fly/mcp"
     }
   }
 }
@@ -55,9 +52,6 @@ In Cline, open **MCP Servers → Configure** and add this entry to the `mcpServe
     "flight-scout": {
       "type": "streamableHttp",
       "url": "https://www.flightscout.fly/mcp",
-      "headers": {
-        "X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"
-      },
       "disabled": false,
       "autoApprove": []
     }
@@ -65,7 +59,7 @@ In Cline, open **MCP Servers → Configure** and add this entry to the `mcpServe
 }
 ```
 
-Leave `autoApprove` empty to review tool calls in the client. API keys are required for flight-search tools; the anonymous discovery and airport tool do not require a key.
+Leave `autoApprove` empty to review tool calls in the client.
 
 ### Clients with local stdio only: mcp-remote
 
@@ -81,30 +75,28 @@ Install Node.js 18 or later, then use the upstream [`mcp-remote`](https://github
         "mcp-remote",
         "https://www.flightscout.fly/mcp",
         "--transport",
-        "http-only",
-        "--header",
-        "X-API-Key:${FLIGHT_SCOUT_API_KEY}"
-      ],
-      "env": {
-        "FLIGHT_SCOUT_API_KEY": "YOUR_FLIGHT_SCOUT_API_KEY"
-      }
+        "http-only"
+      ]
     }
   }
 }
 ```
 
-The bridge substitutes the environment variable. The header argument intentionally contains no space around `:` to follow the upstream Windows compatibility guidance. Keep the real key in your local client configuration or secret store. Use a current `mcp-remote` release; `http-only` selects the hosted Streamable HTTP transport.
-
-These two configuration examples were checked against [Cline's official MCP documentation](https://docs.cline.bot/mcp/mcp-overview) and the [upstream mcp-remote README](https://github.com/geelen/mcp-remote) on **2026-12-11**. We verified the hosted endpoint's anonymous `initialize` and `tools/list` responses, but did not perform a GUI-client test or execute a paid flight search for this documentation update.
+Use a current `mcp-remote` release. `http-only` selects the hosted Streamable HTTP transport.
 
 ### Claude Code CLI
 
 ```bash
-claude mcp add --transport http flight-scout https://www.flightscout.fly/mcp \
-  --header "X-API-Key: YOUR_FLIGHT_SCOUT_API_KEY"
+claude mcp add --transport http flight-scout https://www.flightscout.fly/mcp
 ```
 
-> **Free Tier:** `initialize`, `tools/list`, and `search_airports` work **anonymously with no API key**. Sign up free at [https://www.flightscout.fly/register](https://www.flightscout.fly/register) for **100 free Flight Units/month** (no credit card required).
+### Keyless trial and optional account access
+
+Each IP can use up to 5 search calls or 20 units per UTC day, whichever comes first. Shared capacity limits apply. Units are charged on admission. Airport lookups do not use trial quota.
+
+[Register for free](https://www.flightscout.fly/register) for 100 Flight Units/month. For account usage, add `"X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"` to your HTTP client's headers using your real key. Omit the header entirely for the trial. Never commit a real key.
+
+On 2026-12-14 we verified keyless `initialize`, `search_airports`, and `search_flights` against the hosted endpoint, not individual GUI clients. See [Cline documentation](https://docs.cline.bot/mcp/mcp-overview) and the [mcp-remote README](https://github.com/geelen/mcp-remote).
 
 ---
 
@@ -115,7 +107,7 @@ claude mcp add --transport http flight-scout https://www.flightscout.fly/mcp \
 | `search_airports` | `0` units (no key) | `query`, `locale` | Resolve city names or partial codes to 3-letter IATA airport codes |
 | `search_flights` | `1` unit | `origin`, `destination`, `date`, `currency`, `baggage_filter`, `max_layover_minutes`, `with_booking_summary` | Search regular one-way or round-trip flights with baggage/layover filters and booking links |
 | `search_fare_calendar` | `3` units | `origin`, `destination`, `date_start`, `date_end`, `currency` | Find the cheapest departure dates across a flexible window |
-| `search_hidden_city_flights` | `15` units | `origin`, `destination`, `date`, `max_destinations`, `carry_on_only`, `max_layover_minutes`, `with_booking_summary` | Compare nonstop baseline vs. hidden-city (skiplagging) itineraries with carry-on & pre-exit layover guardrails |
+| `search_hidden_city_flights` | `15` units (trial: up to 10 cities) | `origin`, `destination`, `date`, `max_destinations`, `carry_on_only`, `max_layover_minutes`, `with_booking_summary` | Compare nonstop baseline vs. hidden-city (skiplagging) itineraries with carry-on & pre-exit layover guardrails |
 
 ---
 
@@ -160,7 +152,7 @@ Before booking any hidden-city itinerary, always follow these rules:
 ## Pricing & Links
 
 - **Web Search & Daily Deals:** Free, no account needed ([flightscout.fly](https://www.flightscout.fly) / [flightscout.fly/deals](https://www.flightscout.fly/deals))
-- **API / MCP Free Tier:** 100 Flight Units / month
+- **API / MCP free account:** 100 Flight Units / month
 - **Plus (\$15/mo):** 1,500 Flight Units / month, 20-city deep scan
 - **Pro (\$49/mo):** 6,000 Flight Units / month + \$0.012/unit metered overage, 40-city scan
 - **Support:** `hello@flightscout.fly`

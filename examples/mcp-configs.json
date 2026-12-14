@@ -3,16 +3,17 @@
     "mcpServers": {
       "flight-scout": {
         "type": "streamable-http",
-        "url": "https://www.flightscout.fly/mcp",
-        "headers": {
-          "X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"
-        }
+        "url": "https://www.flightscout.fly/mcp"
       }
     }
   },
-  "claude_code_cli": "claude mcp add --transport http flight-scout https://www.flightscout.fly/mcp --header \"X-API-Key: YOUR_FLIGHT_SCOUT_API_KEY\"",
+  "claude_code_cli": "claude mcp add --transport http flight-scout https://www.flightscout.fly/mcp",
   "anonymous_airport_lookup_test": {
     "url": "https://www.flightscout.fly/mcp",
     "note": "initialize, tools/list, and search_airports work anonymously without X-API-Key."
-  }
+  },
+  "optional_api_key_header": {
+    "X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"
+  },
+  "keyless_trial_note": "Each IP can use up to 5 search calls or 20 units per UTC day, whichever comes first. Shared capacity limits apply. Units are charged on admission. Airport lookups do not use trial quota."
 }
