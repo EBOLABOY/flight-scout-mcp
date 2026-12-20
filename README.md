@@ -2,8 +2,9 @@
 
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-de.izlx%2Fflight--scout-0d7a5f)](https://registry.modelcontextprotocol.io/v0.1/servers?search=de.izlx%2Fflight-scout)
 [![Glama MCP](https://img.shields.io/badge/Glama-Verified%20Connector-0d7a5f)](https://glama.ai/mcp/connectors/de.izlx/flight-scout)
-[![mcptry Score](https://img.shields.io/badge/mcptry-99%2F100%20Security%20A-0d7a5f)](https://mcptry.com/servers/de.izlx/flight-scout)
+[![mcptry Score](https://img.shields.io/badge/mcptry-100%2F100%20Security%20A-0d7a5f)](https://mcptry.com/servers/de.izlx/flight-scout)
 [![Serverdex](https://img.shields.io/badge/Serverdex-Top%2020%20Travel-0d7a5f)](https://serverdex.io/server/de-izlx-flight-scout)
+[![LobeHub MCP](https://img.shields.io/badge/LobeHub-Grade%20A%2084%2F100-0d7a5f)](https://lobehub.com/mcp/ebolaboy-flight-scout-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Live flight search, destination explore, lowest-fare calendars, and hidden-city (skiplagging) deals for Claude, Cursor, Windsurf, OpenClaw, and custom AI agents — across 10 global currencies with zero login wall on web and a keyless MCP trial (up to 20 uncached calls / 60 Flight Units per IP/day).**
@@ -18,7 +19,7 @@
 
 ## Why Flight Scout?
 
-1. **Real-Time Nonstop vs. Hidden-City Savings** — Scans up to 10–40 beyond-hub destinations in parallel to uncover 20%–65% fare gaps on the exact same aircraft (e.g., `DFW → LHR` nonstop at `$1,412` vs. `DFW → LHR → MAD` on British Airways `BA192` at `$532`).
+1. **Real-Time Nonstop vs. Hidden-City Savings** — Scans up to 10–40 beyond-hub destinations in parallel to compare nonstop baseline fares against hidden-city itineraries (Dec 19, 2026 snapshot for Jan 18, 2027: `IAD → FRA` direct baseline `$1,233.50` vs. `IAD → FRA → BLQ` on Lufthansa `LH419` at `$519.40`, 0 extra stops before FRA; historical snapshot, baseline airline/fare class not guaranteed matched).
 2. **Built-In LLM Safety Guardrails (v1.0.2+)** — Prevents AI agents from recommending a skiplagging trap to travelers with checked luggage (`carry_on_only` fail-fast at `0` quota cost) and scopes `max_layover_minutes` strictly to *pre-exit* segments.
 3. **10 Global Markets & Currencies** — Live local pricing in `USD`, `GBP`, `EUR`, `CNY`, `HKD`, `JPY`, `SGD`, `AUD`, `CAD`, and `KRW`.
 4. **Direct Airline & OTA Booking Links** — Returns live multi-platform booking options alongside fare rules (carry-on & checked baggage allowances).
@@ -51,7 +52,10 @@ With an optional free API key (100 Flight Units/month):
   "mcpServers": {
     "flight-scout": {
       "type": "streamable-http",
-      "url": "https://www.flightscout.fly/mcp"
+      "url": "https://www.flightscout.fly/mcp",
+      "headers": {
+        "X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"
+      }
     }
   }
 }
