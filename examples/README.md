@@ -16,7 +16,7 @@ python3 examples/travel_agent_mcp.py --search LHR JFK 2027-06-15 --currency USD
 python3 examples/travel_agent_mcp.py --search LHR JFK 2027-06-15 --hidden-city --carry-on-only
 ```
 
-Regular searches cost 1 unit, calendars 3 and hidden-city searches 15 (up to 10 cities here). The keyless trial allows 5 searches or 20 units per IP per UTC day, whichever comes first. Shared limits apply; usage counts on admission. Trial balances print to stderr. If set, `FLIGHT_SCOUT_API_KEY` automatically uses account billing instead. [Register](https://www.flightscout.fly/register) for 100 free monthly units.
+Regular searches and destination explore cost 1 unit, calendars 3, and hidden-city searches 15 (up to 10 cities here); airport lookups cost 0 units. The keyless trial allows up to 20 uncached calls and 60 Flight Units per IP per UTC day (60 calls/hour; cached hits cost 0 units), subject to shared capacity. Trial balances print to stderr. If set, `FLIGHT_SCOUT_API_KEY` automatically uses account billing instead. [Register](https://www.flightscout.fly/register) for 100 free monthly units.
 
 Hidden-city tickets may violate airline terms. Never assume checked bags can be retrieved at a connection. Skipping a flight can cancel later legs; check visa and entry rules for the ticketed destination. Compare with a normal ticket and confirm current prices before booking.
 
