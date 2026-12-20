@@ -165,6 +165,10 @@ python3 skills/flight-scout/scripts/call_api.py search \
   --from ORD --to LHR --date 2027-01-12 --market US --currency USD \
   --baggage-filter checked_included --max-layover-minutes 240
 
+# Cheapest destinations ("anywhere" / inspiration search)
+python3 skills/flight-scout/scripts/call_api.py explore \
+  --from JFK --date 2027-01-15 --currency USD --limit 15
+
 # Hidden-city search (carry-on guardrail + booking links enabled by default)
 python3 skills/flight-scout/scripts/call_api.py hidden-city-sync \
   --from DFW --to LHR --date 2027-01-12 --market US --currency USD

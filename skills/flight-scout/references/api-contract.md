@@ -2,6 +2,7 @@
 
 基础配置：
 
+- Base URL: 默认 `https://www.flightscout.fly`
 - Header: `X-API-Key`
 - 可选 Header: `Idempotency-Key`
 - 常见额度响应头：
@@ -65,17 +66,14 @@
 }
 ```
 
-
 ## POST /v1/flights/explore
 
-Discover the cheapest destinations reachable from an origin city/airport on a given date or date range (inspiration / anywhere search). Costs 1 Flight Unit per call (cached hits 0 units).
-
-请求体：
+目的地灵感（"任意目的地"/最低价探索）查询。请求体示例：
 
 ```json
 {
   "origin": "JFK",
-  "date": "2027-01-12",
+  "date": "2027-06-15",
   "return_date": null,
   "focus_city": null,
   "theme": null,
@@ -86,10 +84,9 @@ Discover the cheapest destinations reachable from an origin city/airport on a gi
 }
 ```
 
-- `scope`: `all`（默认）、`intl` 或 `domestic`
-- `theme`: 可选，`NATURAL_SCENERY` / `ARCHITECTURE_HUMANITIES` / `SIGHTSEEING_ROUTE` / `SANDY_BEACH` / `LIFE_LEISURE`
-- `limit`: `1` 到 `100`（默认 `30`，MCP 工具默认 `15`）
-- `return_date`: 可选，传入时按往返参考价探索；省略为单程
+- `theme` 可选：`NATURAL_SCENERY` / `ARCHITECTURE_HUMANITIES` / `SIGHTSEEING_ROUTE` / `SANDY_BEACH` / `LIFE_LEISURE`
+- `scope` 可选：`all` / `intl` / `domestic`
+- `limit` 范围 `1..100`（CLI 默认 `15`，API 默认 `30`）
 
 ## POST /v1/flights/hidden-city/search
 
@@ -97,7 +94,7 @@ Discover the cheapest destinations reachable from an origin city/airport on a gi
 
 - 服务端会返回当前扫描范围内的全部候选，不接受 `max_candidates`
 - `max_destinations` 控制同步扫描要探索的延伸目的地数量，最大 `10`
-- 不支持 `booking_summary`
+- 支持 `with_booking_summary`（默认 `false`）与 `booking_summary_limit`（默认 `0`）
 
 常见判断方式：
 

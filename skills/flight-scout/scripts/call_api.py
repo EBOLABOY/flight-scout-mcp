@@ -9,6 +9,10 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
+DEFAULT_BASE_URL = "https://www.flightscout.fly"
+SKILL_USER_AGENT = "FlightScout-Skill/1.1"
+
+
 def load_local_env() -> None:
     env_path = Path(__file__).resolve().parents[1] / ".env"
     try:
@@ -39,6 +43,8 @@ def env_required(name: str) -> str:
 def build_base_headers() -> dict[str, str]:
     return {
         "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": SKILL_USER_AGENT,
         "X-API-Key": env_required("FLIGHT_SCOUT_API_KEY"),
     }
 
@@ -102,7 +108,7 @@ def parse_json_envelope(raw: str, *, status_code: int, headers) -> dict | None:
 
 
 def request_json(method: str, path: str, *, body: dict | None = None, query: dict | None = None, idempotency_key: str | None = None) -> dict:
-    base_url = env_required("FLIGHT_SCOUT_API_BASE_URL").rstrip("/")
+    base_url = (os.getenv("FLIGHT_SCOUT_API_BASE_URL", "").strip() or DEFAULT_BASE_URL).rstrip("/")
     timeout = int(os.getenv("FLIGHT_SCOUT_API_TIMEOUT_SECONDS", "45"))
     url = f"{base_url}{path}"
     if query:
@@ -203,6 +209,26 @@ def parser() -> argparse.ArgumentParser:
     calendar.add_argument("--currency", default="USD")
     calendar.add_argument("--window-days", dest="window_days", type=int, default=30)
 
+    explore = sub.add_parser("explore")
+    explore.add_argument("--from", dest="origin", required=True)
+    explore.add_argument("--date", required=True)
+    explore.add_argument("--return-date")
+    explore.add_argument("--focus-city")
+    explore.add_argument(
+        "--theme",
+        choices=[
+            "NATURAL_SCENERY",
+            "ARCHITECTURE_HUMANITIES",
+            "SIGHTSEEING_ROUTE",
+            "SANDY_BEACH",
+            "LIFE_LEISURE",
+        ],
+    )
+    explore.add_argument("--scope", default="all", choices=["all", "intl", "domestic"])
+    explore.add_argument("--max-price", type=float)
+    explore.add_argument("--currency", default="USD")
+    explore.add_argument("--limit", type=int, default=15)
+
     airport_search = sub.add_parser("airport-search")
     airport_search.add_argument("--query", required=True)
     airport_search.add_argument("--locale", default="en-US")
@@ -287,6 +313,19 @@ def main() -> int:
         if args.market:
             payload["market"] = args.market
         result = request_json("POST", "/v1/flights/calendar", body=payload, idempotency_key=idem)
+    elif args.command == "explore":
+        payload = {
+            "origin": args.origin,
+            "date": args.date,
+            "return_date": args.return_date,
+            "focus_city": args.focus_city,
+            "theme": args.theme,
+            "scope": args.scope,
+            "max_price": args.max_price,
+            "currency": args.currency,
+            "limit": args.limit,
+        }
+        result = request_json("POST", "/v1/flights/explore", body=payload, idempotency_key=idem)
     elif args.command == "airport-search":
         result = request_json("GET", "/v1/airports/search", query={"q": args.query, "locale": args.locale})
     elif args.command == "hidden-city-sync":

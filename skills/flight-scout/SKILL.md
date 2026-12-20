@@ -1,6 +1,6 @@
 ---
 name: flight-scout
-description: Search real-time regular flights, lowest fare calendars, and hidden-city (skiplagging) deals across 10 global currencies via the Flight Scout API, returning verified savings, safety guardrails, and direct booking links.
+description: Search real-time regular flights, lowest fare calendars, destination exploration, and hidden-city (skiplagging) deals across 10 global currencies via the Flight Scout API, returning verified savings, safety guardrails, and direct booking links.
 homepage: https://www.flightscout.fly/skill
 metadata:
   openclaw:
@@ -22,7 +22,7 @@ Live flight, destination explore, and hidden-city (skiplagging) search skill pow
 
 `scripts/call_api.py` automatically loads `.env` from the skill root directory (explicit shell environment variables take precedence):
 
-- `FLIGHT_SCOUT_API_BASE_URL` (default `https://www.flightscout.fly`)
+- `FLIGHT_SCOUT_API_BASE_URL` (defaults to `https://www.flightscout.fly` when unset)
 - `FLIGHT_SCOUT_API_KEY` (free tier includes 100 Flight Units/month)
 - `FLIGHT_SCOUT_API_TIMEOUT_SECONDS` (default `45`)
 
@@ -49,6 +49,9 @@ python3 {baseDir}/scripts/call_api.py hidden-city-sync --from DFW --to LHR --dat
 # Lowest fare calendar across a date range
 python3 {baseDir}/scripts/call_api.py calendar --from JFK --to LHR --date-start 2027-01-10 --date-end 2027-01-25 --market US --currency USD
 
+# Cheapest destinations ("anywhere" / inspiration search)
+python3 {baseDir}/scripts/call_api.py explore --from JFK --date 2027-01-15 --currency USD --limit 15
+
 # Airport lookup & quota check
 python3 {baseDir}/scripts/call_api.py airport-search --query London
 python3 {baseDir}/scripts/call_api.py usage --period month
@@ -59,6 +62,7 @@ python3 {baseDir}/scripts/call_api.py usage --period month
 - Regular fares: `search` (`--baggage-filter any|checked_included|carry_on_only`, `--max-layover-minutes N`)
 - Airport autocomplete: `airport-search`
 - Flexible-date lowest fares: `calendar`
+- Destination inspiration ("anywhere" / cheapest destinations): `explore` (`--theme`, `--scope all|intl|domestic`, `--max-price`, `--limit`)
 - Hidden-city fares:
   - Immediate response: `hidden-city-sync` (uses `--carry-on-only` by default; pass `--checked-bag` if the user insists on checking bags so the 0-unit safety check fires instead of recommending an invalid ticket; `--max-layover-minutes` filters pre-exit layovers only)
   - Deep async scan: `hidden-city-job-create` + `job-status --job-id <id>`
