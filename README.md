@@ -6,7 +6,7 @@
 [![Serverdex](https://img.shields.io/badge/Serverdex-Top%2020%20Travel-0d7a5f)](https://serverdex.io/server/de-izlx-flight-scout)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Live flight search, lowest-fare calendars, and hidden-city (skiplagging) deals for Claude, Cursor, Windsurf, OpenClaw, and custom AI agents — across 10 global currencies with zero login wall on web.**
+**Live flight search, destination explore, lowest-fare calendars, and hidden-city (skiplagging) deals for Claude, Cursor, Windsurf, OpenClaw, and custom AI agents — across 10 global currencies with zero login wall on web and a keyless MCP trial (up to 20 uncached calls / 60 Flight Units per IP/day).**
 
 - **Live Web App (No Login Required):** [https://www.flightscout.fly](https://www.flightscout.fly)
 - **Daily Verified Deals Board:** [https://www.flightscout.fly/deals](https://www.flightscout.fly/deals)
@@ -27,9 +27,24 @@
 
 ## Quickstart: Connect via MCP (10 Seconds)
 
-Point any Streamable HTTP MCP client at `https://www.flightscout.fly/mcp`:
+Point any Streamable HTTP MCP client at `https://www.flightscout.fly/mcp` — works **keyless out of the box** (up to 20 uncached calls / 60 Flight Units per IP/day, 60 calls/hour, cached hits cost `0` units). Add `X-API-Key` for higher limits (100 free Flight Units/month at https://www.flightscout.fly/register).
 
 ### Claude Desktop / Cursor / Windsurf
+
+Keyless (zero setup):
+
+```json
+{
+  "mcpServers": {
+    "flight-scout": {
+      "type": "streamable-http",
+      "url": "https://www.flightscout.fly/mcp"
+    }
+  }
+}
+```
+
+With an optional free API key (100 Flight Units/month):
 
 ```json
 {
@@ -59,7 +74,7 @@ In Cline, open **MCP Servers → Configure** and add this entry to the `mcpServe
 }
 ```
 
-Leave `autoApprove` empty to review tool calls in the client.
+Leave `autoApprove` empty to review tool calls in the client. `X-API-Key` is optional: keyless clients can call all 5 tools within the per-IP anonymous trial (up to 20 uncached calls / 60 Flight Units per IP/day; cached hits cost 0 units). Add `headers.X-API-Key` for 100 free Flight Units/month.
 
 ### Clients with local stdio only: mcp-remote
 
@@ -87,16 +102,19 @@ Use a current `mcp-remote` release. `http-only` selects the hosted Streamable HT
 ### Claude Code CLI
 
 ```bash
+# Keyless trial (no API key required)
 claude mcp add --transport http flight-scout https://www.flightscout.fly/mcp
+
+# Optional: pass a free API key for 100 Flight Units/month
+claude mcp add --transport http flight-scout https://www.flightscout.fly/mcp \
+  --header "X-API-Key: YOUR_FLIGHT_SCOUT_API_KEY"
 ```
 
-### Keyless trial and optional account access
-
-Each IP can use up to 5 search calls or 20 units per UTC day, whichever comes first. Shared capacity limits apply. Units are charged on admission. Airport lookups do not use trial quota.
+> **Free Tier (MCP v1.1.0):** Works **keyless out of the box** — up to **20 uncached calls / 60 Flight Units per IP/day** (60 calls/hour, cached hits cost `0` units) across all 5 tools including `explore_destinations`. Sign up free at [https://www.flightscout.fly/register](https://www.flightscout.fly/register) for **100 free Flight Units/month** (no credit card required). Supports MCP session lifecycle (`Mcp-Session-Id`, `DELETE /mcp`), protocol versions `2025-06-18` and `2025-03-26`, and browser CORS.
 
 [Register for free](https://www.flightscout.fly/register) for 100 Flight Units/month. For account usage, add `"X-API-Key": "YOUR_FLIGHT_SCOUT_API_KEY"` to your HTTP client's headers using your real key. Omit the header entirely for the trial. Never commit a real key.
 
-On 2026-12-14 we verified keyless `initialize`, `search_airports`, and `search_flights` against the hosted endpoint, not individual GUI clients. See [Cline documentation](https://docs.cline.bot/mcp/mcp-overview) and the [mcp-remote README](https://github.com/geelen/mcp-remote).
+On 2026-12-20 we verified keyless `initialize`, `tools/list`, `search_hidden_city_flights` advisory, session lifecycle, and revocation against the hosted endpoint, not individual GUI clients. See [Cline documentation](https://docs.cline.bot/mcp/mcp-overview) and the [mcp-remote README](https://github.com/geelen/mcp-remote).
 
 ---
 
@@ -105,6 +123,7 @@ On 2026-12-14 we verified keyless `initialize`, `search_airports`, and `search_f
 | Tool | Cost | Key Parameters | What It Does |
 |---|---:|---|---|
 | `search_airports` | `0` units (no key) | `query`, `locale` | Resolve city names or partial codes to 3-letter IATA airport codes |
+| `explore_destinations` | `1` unit | `origin`, `date`, `return_date`, `theme`, `scope`, `max_price`, `currency`, `limit` | Discover the cheapest destinations reachable from an origin city/airport on a date or date range (inspiration / anywhere search) |
 | `search_flights` | `1` unit | `origin`, `destination`, `date`, `currency`, `baggage_filter`, `max_layover_minutes`, `with_booking_summary` | Search regular one-way or round-trip flights with baggage/layover filters and booking links |
 | `search_fare_calendar` | `3` units | `origin`, `destination`, `date_start`, `date_end`, `currency` | Find the cheapest departure dates across a flexible window |
 | `search_hidden_city_flights` | `15` units (trial: up to 10 cities) | `origin`, `destination`, `date`, `max_destinations`, `carry_on_only`, `max_layover_minutes`, `with_booking_summary` | Compare nonstop baseline vs. hidden-city (skiplagging) itineraries with carry-on & pre-exit layover guardrails |
@@ -164,7 +183,7 @@ Before booking any hidden-city itinerary, always follow these rules:
 ## Pricing & Links
 
 - **Web Search & Daily Deals:** Free, no account needed ([flightscout.fly](https://www.flightscout.fly) / [flightscout.fly/deals](https://www.flightscout.fly/deals))
-- **API / MCP free account:** 100 Flight Units / month
+- **API / MCP Free Tier:** Keyless MCP trial up to 20 uncached calls / 60 Flight Units per IP/day (60 calls/hour, cached hits 0 units) + 100 Flight Units / month with a free API key
 - **Plus (\$15/mo):** 1,500 Flight Units / month, 20-city deep scan
 - **Pro (\$49/mo):** 6,000 Flight Units / month + \$0.012/unit metered overage, 40-city scan
 - **Support:** `hello@flightscout.fly`

@@ -2,10 +2,10 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "de.izlx/flight-scout",
   "title": "Flight Scout",
-  "description": "Keyless-trial live flight & hidden-city (skiplagging) search across 10 markets with booking links.",
+  "description": "Keyless-trial flight search, hidden-city deals & destination explore across 10 markets.",
   "websiteUrl": "https://www.flightscout.fly",
   "repository": {
-    "url": "https://github.com/EBOLABOY/flight-scout",
+    "url": "https://github.com/EBOLABOY/flight-scout-mcp",
     "source": "github"
   },
   "icons": [
@@ -15,7 +15,7 @@
       "sizes": ["512x512"]
     }
   ],
-  "version": "1.0.5",
+  "version": "1.1.0",
   "remotes": [
     {
       "type": "streamable-http",
@@ -23,7 +23,7 @@
       "headers": [
         {
           "name": "X-API-Key",
-          "description": "Optional Flight Scout API key. Works keyless out of the box (up to 5 trial calls / 20 units per IP/day); pass a free key for 100 Flight Units/mo at https://www.flightscout.fly/register",
+          "description": "Optional Flight Scout API key. Works keyless out of the box (up to 20 trial calls / 60 units per IP/day); pass a free key for 100 Flight Units/mo at https://www.flightscout.fly/register",
           "isRequired": false,
           "isSecret": true
         }

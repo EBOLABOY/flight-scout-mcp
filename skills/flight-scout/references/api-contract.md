@@ -65,6 +65,32 @@
 }
 ```
 
+
+## POST /v1/flights/explore
+
+Discover the cheapest destinations reachable from an origin city/airport on a given date or date range (inspiration / anywhere search). Costs 1 Flight Unit per call (cached hits 0 units).
+
+请求体：
+
+```json
+{
+  "origin": "JFK",
+  "date": "2027-01-12",
+  "return_date": null,
+  "focus_city": null,
+  "theme": null,
+  "scope": "all",
+  "max_price": null,
+  "currency": "USD",
+  "limit": 15
+}
+```
+
+- `scope`: `all`（默认）、`intl` 或 `domestic`
+- `theme`: 可选，`NATURAL_SCENERY` / `ARCHITECTURE_HUMANITIES` / `SIGHTSEEING_ROUTE` / `SANDY_BEACH` / `LIFE_LEISURE`
+- `limit`: `1` 到 `100`（默认 `30`，MCP 工具默认 `15`）
+- `return_date`: 可选，传入时按往返参考价探索；省略为单程
+
 ## POST /v1/flights/hidden-city/search
 
 轻量同步查询。该端点会使用平台默认策略，并会强制限制：
