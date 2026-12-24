@@ -1,11 +1,13 @@
 # Flight Scout MCP & AI Agent Skill
 
-[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-de.izlx%2Fflight--scout-0d7a5f)](https://registry.modelcontextprotocol.io/v0.1/servers?search=de.izlx%2Fflight-scout)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-fly.flightscout%2Fflight--scout-0d7a5f)](https://registry.modelcontextprotocol.io/v0.1/servers/fly.flightscout%2Fflight-scout/versions/latest)
 [![Glama MCP](https://img.shields.io/badge/Glama-Verified%20Connector-0d7a5f)](https://glama.ai/mcp/connectors/de.izlx/flight-scout)
 [![mcptry Score](https://img.shields.io/badge/mcptry-100%2F100%20Security%20A-0d7a5f)](https://mcptry.com/servers/de.izlx/flight-scout)
 [![Serverdex](https://img.shields.io/badge/Serverdex-Top%2020%20Travel-0d7a5f)](https://serverdex.io/server/de-izlx-flight-scout)
 [![LobeHub MCP](https://img.shields.io/badge/LobeHub-Grade%20A%2084%2F100-0d7a5f)](https://lobehub.com/mcp/ebolaboy-flight-scout-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Official MCP Registry ID: `fly.flightscout/flight-scout` (legacy `de.izlx/flight-scout` remains active; both point to `https://www.flightscout.fly/mcp`).
 
 **Live flight search, destination explore, lowest-fare calendars, and hidden-city (skiplagging) deals for Claude, Cursor, Windsurf, OpenClaw, and custom AI agents — across 10 global currencies with zero login wall on web and a keyless MCP trial (up to 20 uncached calls / 60 Flight Units per IP/day).**
 

@@ -16,7 +16,7 @@ metadata:
 
 # Flight Scout Skill
 
-Live flight, destination explore, and hidden-city (skiplagging) search skill powered by the Flight Scout REST API (`https://www.flightscout.fly`). Also available as a Streamable HTTP MCP server at `https://www.flightscout.fly/mcp` (`de.izlx/flight-scout`, MCP v1.1.0) with 5 tools (`explore_destinations` added) and a keyless trial (up to 20 uncached calls / 60 Flight Units per IP/day; cached hits cost 0 units) plus `Mcp-Session-Id` / `DELETE /mcp` session lifecycle.
+Live flight, destination explore, and hidden-city (skiplagging) search skill powered by the Flight Scout REST API (`https://www.flightscout.fly`). Also available as a Streamable HTTP MCP server at `https://www.flightscout.fly/mcp` (`fly.flightscout/flight-scout`, MCP v1.1.0) with 5 tools (`explore_destinations` added) and a keyless trial (up to 20 uncached calls / 60 Flight Units per IP/day; cached hits cost 0 units) plus `Mcp-Session-Id` / `DELETE /mcp` session lifecycle.
 
 ## Setup & Environment
 

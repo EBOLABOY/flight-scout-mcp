@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "de.izlx/flight-scout",
+  "name": "fly.flightscout/flight-scout",
   "title": "Flight Scout",
   "description": "Keyless-trial flight search, hidden-city deals & destination explore across 10 markets.",
   "websiteUrl": "https://www.flightscout.fly",
