@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 import argparse
+import gzip
+from http.client import IncompleteRead
+import zlib
 import json
 import os
+import sys
 import uuid
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -10,7 +14,12 @@ from urllib.request import Request, urlopen
 
 
 DEFAULT_BASE_URL = "https://www.flightscout.fly"
+DEFAULT_TIMEOUT_SECONDS = 60
 SKILL_USER_AGENT = "FlightScout-Skill/1.1"
+REGISTER_URL = "https://www.flightscout.fly/register"
+_PLACEHOLDER_API_KEYS = frozenset(
+    {"", "fs_live_replace_me", "fs_live_your_api_key", "replace_me", "your_api_key"}
+)
 
 
 def load_local_env() -> None:
@@ -37,6 +46,13 @@ def env_required(name: str) -> str:
     value = os.getenv(name, "").strip()
     if not value:
         raise SystemExit(f"missing environment variable: {name}")
+    return value
+
+
+def real_api_key() -> str:
+    value = os.getenv("FLIGHT_SCOUT_API_KEY", "").strip()
+    if value.lower() in _PLACEHOLDER_API_KEYS:
+        return ""
     return value
 
 
@@ -107,20 +123,135 @@ def parse_json_envelope(raw: str, *, status_code: int, headers) -> dict | None:
     return normalize_api_payload(payload, status_code=status_code, headers=headers)
 
 
+def read_response(response):
+    try:
+        data = response.read()
+        if response.headers.get("Content-Encoding", "").lower() == "gzip":
+            data = gzip.decompress(data)
+        return data.decode("utf-8")
+    except (IncompleteRead, gzip.BadGzipFile, EOFError, zlib.error, UnicodeDecodeError):
+        return None
+
+
+def incomplete_response(response):
+    return {
+        "request_id": response.headers.get("X-Request-ID", ""),
+        "data": None, "meta": {},
+        "error": {"code": "incomplete_response", "message": "Incomplete response. Retry with a smaller --limit."},
+    }
+
+
+def _load_mcp_call_module():
+    script_dir = str(Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    import mcp_call
+    return mcp_call
+
+
+def _normalize_mcp_arguments(body: dict | None) -> dict:
+    if not isinstance(body, dict):
+        return {}
+    args = {}
+    for key, value in body.items():
+        if value is None:
+            continue
+        if isinstance(value, str):
+            value = value.strip()
+            if not value:
+                continue
+        args[key] = value
+    for field in ("origin", "destination", "focus_city", "currency", "market"):
+        if isinstance(args.get(field), str):
+            args[field] = args[field].upper()
+    return args
+
+
+def _api_key_required_response() -> dict:
+    return {
+        "request_id": "",
+        "data": None,
+        "meta": {
+            "transport": "rest_only",
+            "required_env": "FLIGHT_SCOUT_API_KEY",
+            "register_url": REGISTER_URL,
+        },
+        "error": {
+            "code": "api_key_required",
+            "message": (
+                "This command requires a real FLIGHT_SCOUT_API_KEY. Get a free API key "
+                f"(100 Flight Units/mo) at {REGISTER_URL}. Keyless MCP trial supports: "
+                "search, calendar, explore, airport-search, hidden-city-sync."
+            ),
+            "register_url": REGISTER_URL,
+        },
+    }
+
+
+def _mcp_fallback(method: str, path: str, *, body: dict | None = None, query: dict | None = None) -> dict:
+    verb = str(method or "").upper()
+    route = str(path or "")
+    tool = None
+    arguments: dict = {}
+    if verb == "POST" and route == "/v1/flights/search":
+        tool = "search_flights"
+        arguments = _normalize_mcp_arguments(body)
+    elif verb == "POST" and route == "/v1/flights/calendar":
+        tool = "search_fare_calendar"
+        arguments = _normalize_mcp_arguments(body)
+    elif verb == "POST" and route == "/v1/flights/explore":
+        tool = "explore_destinations"
+        arguments = _normalize_mcp_arguments(body)
+    elif verb == "GET" and route == "/v1/airports/search":
+        tool = "search_airports"
+        q = query or {}
+        arguments = _normalize_mcp_arguments(
+            {"query": q.get("q") if q.get("q") is not None else q.get("query"), "locale": q.get("locale")}
+        )
+    elif verb == "POST" and route == "/v1/flights/hidden-city/search":
+        tool = "search_hidden_city_flights"
+        arguments = _normalize_mcp_arguments(body)
+    if tool is None:
+        return _api_key_required_response()
+    try:
+        mcp_call = _load_mcp_call_module()
+    except Exception as exc:
+        return {
+            "request_id": "",
+            "data": None,
+            "meta": {"transport": "mcp_keyless_trial", "tool": tool},
+            "error": {"code": "mcp_script_missing", "message": f"Unable to load scripts/mcp_call.py: {exc}"},
+        }
+    try:
+        return mcp_call.call_mcp_tool(tool, arguments, api_key="")
+    except Exception as exc:
+        return {
+            "request_id": "",
+            "data": None,
+            "meta": {"transport": "mcp_keyless_trial", "tool": tool},
+            "error": {"code": "mcp_call_failed", "message": str(exc)},
+        }
+
+
 def request_json(method: str, path: str, *, body: dict | None = None, query: dict | None = None, idempotency_key: str | None = None) -> dict:
+    if not real_api_key():
+        return _mcp_fallback(method, path, body=body, query=query)
     base_url = (os.getenv("FLIGHT_SCOUT_API_BASE_URL", "").strip() or DEFAULT_BASE_URL).rstrip("/")
-    timeout = int(os.getenv("FLIGHT_SCOUT_API_TIMEOUT_SECONDS", "45"))
+    timeout = int(os.getenv("FLIGHT_SCOUT_API_TIMEOUT_SECONDS", str(DEFAULT_TIMEOUT_SECONDS)) or str(DEFAULT_TIMEOUT_SECONDS))
     url = f"{base_url}{path}"
     if query:
         url = f"{url}?{urlencode(query)}"
     headers = build_base_headers()
+    headers["Accept-Encoding"] = "gzip"
     if idempotency_key:
         headers["Idempotency-Key"] = idempotency_key
     data = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
     req = Request(url, data=data, headers=headers, method=method.upper())
     try:
         with urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8")
+            raw = read_response(resp)
+            if raw is None:
+                return incomplete_response(resp)
             parsed = parse_json_envelope(raw, status_code=getattr(resp, "status", 200), headers=resp.headers)
             if parsed is not None:
                 return parsed
@@ -131,7 +262,9 @@ def request_json(method: str, path: str, *, body: dict | None = None, query: dic
                 "error": None,
             }
     except HTTPError as exc:
-        payload = exc.read().decode("utf-8", errors="replace")
+        payload = read_response(exc)
+        if payload is None:
+            return incomplete_response(exc)
         parsed = parse_json_envelope(payload, status_code=exc.code, headers=exc.headers)
         if parsed is not None:
             return parsed
@@ -154,6 +287,13 @@ def request_json(method: str, path: str, *, body: dict | None = None, query: dic
                 "message": str(exc),
             },
         }
+
+
+def _upper_code(value: str | None) -> str | None:
+    if value is None:
+        return None
+    text = value.strip().upper()
+    return text or None
 
 
 def _add_booking_args(cmd: argparse.ArgumentParser) -> None:
@@ -189,12 +329,13 @@ def parser() -> argparse.ArgumentParser:
     search.add_argument("--return-date")
     search.add_argument("--passengers", type=int, default=1)
     search.add_argument("--cabin-class", default="economy")
-    search.add_argument("--sort-by", default="best")
+    search.add_argument("--sort-by", default="price")
     search.add_argument("--locale", default="en-US")
     search.add_argument("--market")
     search.add_argument("--currency")
     search.add_argument("--baggage-filter", default="any", choices=["any", "checked_included", "carry_on_only"])
     search.add_argument("--max-layover-minutes", type=int)
+    search.add_argument("--limit", type=int, help="Maximum results per list (1-50, default 10)")
     _add_booking_args(search)
 
     calendar = sub.add_parser("calendar")
@@ -247,6 +388,7 @@ def parser() -> argparse.ArgumentParser:
     hidden_sync.add_argument("--carry-on-only", dest="carry_on_only", action="store_true", default=True)
     hidden_sync.add_argument("--checked-bag", dest="carry_on_only", action="store_false")
     hidden_sync.add_argument("--max-layover-minutes", type=int)
+    hidden_sync.add_argument("--limit", type=int, help="Maximum results per list (1-50, default 10)")
     _add_booking_args(hidden_sync)
 
     hidden_job = sub.add_parser("hidden-city-job-create")
@@ -279,8 +421,8 @@ def main() -> int:
         with_bs = bool(args.with_booking_summary)
         bs_limit = max(1, args.booking_summary_limit) if with_bs else 0
         payload = {
-            "origin": args.origin,
-            "destination": args.destination,
+            "origin": _upper_code(args.origin),
+            "destination": _upper_code(args.destination),
             "date": args.date,
             "return_date": args.return_date,
             "passengers": args.passengers,
@@ -291,38 +433,40 @@ def main() -> int:
             "with_booking_summary": with_bs,
             "booking_summary_limit": bs_limit,
         }
+        if args.limit is not None:
+            payload["limit"] = args.limit
         if args.max_layover_minutes is not None:
             payload["max_layover_minutes"] = args.max_layover_minutes
         if args.market:
-            payload["market"] = args.market
+            payload["market"] = _upper_code(args.market)
         if args.currency:
-            payload["currency"] = args.currency
+            payload["currency"] = _upper_code(args.currency)
         result = request_json("POST", "/v1/flights/search", body=payload, idempotency_key=idem)
     elif args.command == "calendar":
         payload = {
-            "origin": args.origin,
-            "destination": args.destination,
+            "origin": _upper_code(args.origin),
+            "destination": _upper_code(args.destination),
             "date_start": args.date_start,
             "date_end": args.date_end,
             "passengers": args.passengers,
             "cabin_class": args.cabin_class,
             "locale": args.locale,
-            "currency": args.currency,
+            "currency": _upper_code(args.currency),
             "window_days": args.window_days,
         }
         if args.market:
-            payload["market"] = args.market
+            payload["market"] = _upper_code(args.market)
         result = request_json("POST", "/v1/flights/calendar", body=payload, idempotency_key=idem)
     elif args.command == "explore":
         payload = {
-            "origin": args.origin,
+            "origin": _upper_code(args.origin),
             "date": args.date,
             "return_date": args.return_date,
-            "focus_city": args.focus_city,
+            "focus_city": _upper_code(args.focus_city),
             "theme": args.theme,
             "scope": args.scope,
             "max_price": args.max_price,
-            "currency": args.currency,
+            "currency": _upper_code(args.currency),
             "limit": args.limit,
         }
         result = request_json("POST", "/v1/flights/explore", body=payload, idempotency_key=idem)
@@ -332,8 +476,8 @@ def main() -> int:
         with_bs = bool(args.with_booking_summary)
         bs_limit = max(1, args.booking_summary_limit) if with_bs else 0
         payload = {
-            "origin": args.origin,
-            "destination": args.destination,
+            "origin": _upper_code(args.origin),
+            "destination": _upper_code(args.destination),
             "date": args.date,
             "passengers": args.passengers,
             "cabin_class": args.cabin_class,
@@ -344,19 +488,21 @@ def main() -> int:
             "with_booking_summary": with_bs,
             "booking_summary_limit": bs_limit,
         }
+        if args.limit is not None:
+            payload["limit"] = args.limit
         if args.max_layover_minutes is not None:
             payload["max_layover_minutes"] = args.max_layover_minutes
         if args.market:
-            payload["market"] = args.market
+            payload["market"] = _upper_code(args.market)
         if args.currency:
-            payload["currency"] = args.currency
+            payload["currency"] = _upper_code(args.currency)
         result = request_json("POST", "/v1/flights/hidden-city/search", body=payload, idempotency_key=idem)
     elif args.command == "hidden-city-job-create":
         with_bs = bool(args.with_booking_summary)
         bs_limit = max(1, args.booking_summary_limit) if with_bs else 0
         payload = {
-            "origin": args.origin,
-            "destination": args.destination,
+            "origin": _upper_code(args.origin),
+            "destination": _upper_code(args.destination),
             "date": args.date,
             "passengers": args.passengers,
             "cabin_class": args.cabin_class,
@@ -367,9 +513,9 @@ def main() -> int:
             "booking_summary_limit": bs_limit,
         }
         if args.market:
-            payload["market"] = args.market
+            payload["market"] = _upper_code(args.market)
         if args.currency:
-            payload["currency"] = args.currency
+            payload["currency"] = _upper_code(args.currency)
         result = request_json("POST", "/v1/flights/hidden-city/jobs", body=payload, idempotency_key=idem)
     elif args.command == "job-status":
         result = request_json("GET", f"/v1/jobs/{args.job_id}")

@@ -1,6 +1,6 @@
 ---
 name: flight-scout
-description: Search real-time regular flights, lowest fare calendars, destination exploration, and hidden-city (skiplagging) deals across 10 global currencies via the Flight Scout API, returning verified savings, safety guardrails, and direct booking links.
+description: Search real-time regular flights, lowest fare calendars, destination exploration, and hidden-city (skiplagging) deals across 10 global currencies via the Flight Scout API/MCP, returning verified savings, safety guardrails, and direct booking links. Works immediately without an API key via the keyless MCP trial.
 homepage: https://www.flightscout.fly/skill
 metadata:
   openclaw:
@@ -9,22 +9,28 @@ metadata:
     requires:
       bins:
         - python3
-      env:
-        - FLIGHT_SCOUT_API_BASE_URL
-        - FLIGHT_SCOUT_API_KEY
 ---
 
 # Flight Scout Skill
 
-Live flight, destination explore, and hidden-city (skiplagging) search skill powered by the Flight Scout REST API (`https://www.flightscout.fly`). Also available as a Streamable HTTP MCP server at `https://www.flightscout.fly/mcp` (`fly.flightscout/flight-scout`, MCP v1.1.0) with 5 tools (`explore_destinations` added) and a keyless trial (up to 20 uncached calls / 60 Flight Units per IP/day; cached hits cost 0 units) plus `Mcp-Session-Id` / `DELETE /mcp` session lifecycle.
+Live flight & hidden-city (skiplagging) search skill powered by Flight Scout at `https://www.flightscout.fly`:
+
+- REST API: `https://www.flightscout.fly` (uses `X-API-Key` when a real key is configured)
+- Streamable HTTP MCP server: `https://www.flightscout.fly/mcp` (`fly.flightscout/flight-scout`)
 
 ## Setup & Environment
 
-`scripts/call_api.py` automatically loads `.env` from the skill root directory (explicit shell environment variables take precedence):
+No API key is required to get started:
+
+- **Keyless MCP trial**: shared-IP daily allowance covers `search`, `calendar`, `explore`, `hidden-city-sync`; `airport-search` is free (0 Flight Units). Cached hits cost 0 units.
+- **Optional free API key** (100 Flight Units/month, 1-click Google sign-in at https://www.flightscout.fly/register) unlocks the REST API, higher quota, `usage`, async `hidden-city-job-create` / `job-status`, and MCP `X-API-Key` / `Authorization: Bearer` usage.
+
+`scripts/call_api.py` and `scripts/mcp_call.py` automatically load `.env` from the skill root directory (explicit shell environment variables take precedence):
 
 - `FLIGHT_SCOUT_API_BASE_URL` (defaults to `https://www.flightscout.fly` when unset)
-- `FLIGHT_SCOUT_API_KEY` (free tier includes 100 Flight Units/month)
-- `FLIGHT_SCOUT_API_TIMEOUT_SECONDS` (default `45`)
+- `FLIGHT_SCOUT_MCP_URL` (optional full MCP endpoint override; defaults to `${FLIGHT_SCOUT_API_BASE_URL}/mcp`)
+- `FLIGHT_SCOUT_API_KEY` (optional; leave blank or placeholder for keyless MCP trial, or set a real key for full REST features)
+- `FLIGHT_SCOUT_API_TIMEOUT_SECONDS` (default `60`)
 
 Keep real keys only in local `.env` (never commit `.env`).
 
@@ -37,7 +43,7 @@ Keep real keys only in local `.env` (never commit `.env`).
 
 ## Commands
 
-Use [scripts/call_api.py](scripts/call_api.py):
+Use [scripts/call_api.py](scripts/call_api.py) (auto-selects keyless MCP trial when no real API key is configured, or REST API when a real key is configured):
 
 ```bash
 # Regular flight search (booking links included by default)
@@ -57,16 +63,25 @@ python3 {baseDir}/scripts/call_api.py airport-search --query London
 python3 {baseDir}/scripts/call_api.py usage --period month
 ```
 
+Direct MCP calls with [scripts/mcp_call.py](scripts/mcp_call.py) (full `initialize` → `notifications/initialized` → `tools/call` → `DELETE /mcp` lifecycle):
+
+```bash
+python3 {baseDir}/scripts/mcp_call.py --list-tools
+python3 {baseDir}/scripts/mcp_call.py search_airports '{"query":"London","locale":"en-US"}'
+python3 {baseDir}/scripts/mcp_call.py explore_destinations '{"origin":"JFK","date":"2027-01-15","currency":"USD","limit":15}'
+```
+
 ## Routing Rules
 
-- Regular fares: `search` (`--baggage-filter any|checked_included|carry_on_only`, `--max-layover-minutes N`)
-- Airport autocomplete: `airport-search`
-- Flexible-date lowest fares: `calendar`
-- Destination inspiration ("anywhere" / cheapest destinations): `explore` (`--theme`, `--scope all|intl|domestic`, `--max-price`, `--limit`)
+- Regular fares: `search` (`--baggage-filter any|checked_included|carry_on_only`, `--max-layover-minutes N`, `--limit 1-50`, `--sort-by price|best|fastest|departure`, `--market`, `--currency`, `--with-booking-summary` / `--no-booking-summary`, `--booking-summary-limit`) ↔ MCP `search_flights`
+- Airport autocomplete: `airport-search` (`--query`, `--locale`) ↔ MCP `search_airports` (free, 0 units)
+- Flexible-date lowest fares: `calendar` (`--window-days 1-90`, `--market`, `--currency`) ↔ MCP `search_fare_calendar`
+- Destination inspiration ("anywhere" / cheapest destinations): `explore` (`--focus-city`, `--theme NATURAL_SCENERY|ARCHITECTURE_HUMANITIES|SIGHTSEEING_ROUTE|SANDY_BEACH|LIFE_LEISURE`, `--scope all|intl|domestic`, `--max-price`, `--limit 1-100`, `--currency`) ↔ MCP `explore_destinations`
 - Hidden-city fares:
-  - Immediate response: `hidden-city-sync` (uses `--carry-on-only` by default; pass `--checked-bag` if the user insists on checking bags so the 0-unit safety check fires instead of recommending an invalid ticket; `--max-layover-minutes` filters pre-exit layovers only)
-  - Deep async scan: `hidden-city-job-create` + `job-status --job-id <id>`
-- Quota & billing cycle: `usage`
+  - Immediate response: `hidden-city-sync` (uses `--carry-on-only` by default; pass `--checked-bag` if the user insists on checking bags so the 0-unit safety check fires instead of recommending an invalid ticket; `--max-layover-minutes` filters pre-exit layovers only; `--max-destinations`, `--min-savings`, `--limit`) ↔ MCP `search_hidden_city_flights`
+  - Deep async scan (requires real API key): `hidden-city-job-create` + `job-status --job-id <id>`
+- Quota & billing cycle (requires real API key): `usage --period all|day|month`
+- Lowercase origin/destination/focus_city/currency/market codes are normalized to uppercase automatically.
 
 ## Presenting Results to the User (Important)
 
@@ -77,6 +92,6 @@ python3 {baseDir}/scripts/call_api.py usage --period month
   1. Carry-on bag only (checked bags go to the ticketed final destination).
   2. One-way tickets only (skipping a segment cancels remaining legs).
   3. Valid passport/visa for the ticketed final destination; skip frequent-flyer numbers.
-- On API errors, preserve `request_id`, `error.code`, and `error.message`; on `quota_exceeded`, also show `meta.remaining_units` and `meta.cycle_ends_at`.
+- On API/MCP errors, preserve `request_id`, `error.code`, and `error.message`; on `quota_exceeded` or MCP trial rate limits, also show `meta.remaining_units` / `meta.cycle_ends_at` or `error.register_url` / `error.retry_after_seconds` when present.
 
 Full contract: [references/api-contract.md](references/api-contract.md)

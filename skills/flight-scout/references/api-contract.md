@@ -1,5 +1,41 @@
 # API Contract
 
+Flight Scout exposes two transports:
+
+- REST API: default base URL `https://www.flightscout.fly`
+- Streamable HTTP MCP: endpoint `https://www.flightscout.fly/mcp` (helper: `scripts/mcp_call.py`)
+
+## Keyless MCP trial vs API key
+
+- Keyless MCP trial works immediately without an API key. It supports `search_flights`, `search_fare_calendar`, `explore_destinations`, `search_hidden_city_flights` (shared-IP daily allowance; cached hits cost 0 units), and `search_airports` (always free, 0 units).
+- When `FLIGHT_SCOUT_API_KEY` is empty or a placeholder, `scripts/call_api.py` automatically routes `search`, `calendar`, `explore`, `airport-search`, and `hidden-city-sync` to the keyless MCP trial and returns `meta.transport = "mcp_keyless_trial"` with `meta.tool`.
+- REST-only commands (`hidden-city-job-create`, `job-status`, `usage`) require a real API key; without one they return structured error `api_key_required` pointing to `https://www.flightscout.fly/register`.
+- When a real `FLIGHT_SCOUT_API_KEY` is configured, `scripts/call_api.py` uses the REST API (`X-API-Key` header), and `scripts/mcp_call.py` sends the same key as `X-API-Key` to `/mcp`.
+- `scripts/call_api.py` maps CLI commands to MCP tools: `search` → `search_flights`, `calendar` → `search_fare_calendar`, `explore` → `explore_destinations`, `airport-search` → `search_airports`, `hidden-city-sync` → `search_hidden_city_flights`.
+- Lowercase `origin` / `destination` / `focus_city` / `currency` / `market` codes are normalized to uppercase before sending.
+
+Common response envelope (both transports):
+
+```json
+{
+  "request_id": "uuid",
+  "data": {},
+  "meta": {},
+  "error": null
+}
+```
+
+MCP session lifecycle (`scripts/mcp_call.py`):
+
+1. `POST /mcp` `initialize` — captures `Mcp-Session-Id` and negotiated `MCP-Protocol-Version`.
+2. `POST /mcp` `notifications/initialized`.
+3. `POST /mcp` `tools/call` (or `tools/list` with `--list-tools`).
+4. `DELETE /mcp` with `Mcp-Session-Id` to clean up the session (best-effort, 5s timeout).
+
+The MCP helper supports gzip responses, JSON or SSE (`data:` lines) responses, at most one retry on transient network errors / `IncompleteRead` / HTTP 502, 503, 504, and never retries 4xx errors.
+
+## REST configuration
+
 基础配置：
 
 - Base URL: 默认 `https://www.flightscout.fly`
@@ -11,18 +47,14 @@
   - `X-Flight-Scout-Quota-Used-Units`
   - `X-Flight-Scout-Quota-Remaining-Units`
   - `X-Flight-Scout-Quota-Window-End`
-- 基础响应：
-
-```json
-{
-  "request_id": "uuid",
-  "data": {},
-  "meta": {},
-  "error": null
-}
-```
 
 ## POST /v1/flights/search
+
+普通查询和同步甩尾查询支持 `limit`（CLI 用 `--limit`），整数 1–50，默认每个列表 10 条。
+默认按价格升序，显式指定的普通航班排序优先。筛选在截取之前执行，`limit` 不改变扫描范围。
+结果数据共用 48 KiB 预算，MCP 按转义后的文本计算。甩尾候选优先于对照航班。
+`truncated=true` 表示只返回了部分完整记录，`available_counts` 列出被截取的列表在截取前的条数。
+`result_status=no_matching_offers` 表示未找到符合条件的普通航班。遇到错误请记录 `request_id`。
 
 请求体：
 
@@ -104,7 +136,7 @@
 
 ## POST /v1/flights/hidden-city/jobs
 
-完整异步查询。返回：
+完整异步查询（需要 API Key）。返回：
 
 ```json
 {
