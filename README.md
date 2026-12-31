@@ -132,7 +132,7 @@ On 2026-12-20 we verified keyless `initialize`, `tools/list`, `search_hidden_cit
 | `explore_destinations` | `1` unit | `origin`, `date`, `return_date`, `theme`, `scope`, `max_price`, `currency`, `limit` | Discover the cheapest destinations reachable from an origin city/airport on a date or date range (inspiration / anywhere search) |
 | `search_flights` | `1` unit | `origin`, `destination`, `date`, `currency`, `baggage_filter`, `max_layover_minutes`, `with_booking_summary` | Search regular one-way or round-trip flights with baggage/layover filters and booking links |
 | `search_fare_calendar` | `3` units | `origin`, `destination`, `date_start`, `date_end`, `currency` | Find the cheapest departure dates across a flexible window |
-| `search_hidden_city_flights` | `15` units (trial: up to 10 cities) | `origin`, `destination`, `date`, `max_destinations`, `carry_on_only`, `max_layover_minutes`, `with_booking_summary` | Compare nonstop baseline vs. hidden-city (skiplagging) itineraries with carry-on & pre-exit layover guardrails |
+| `search_hidden_city_flights` | `15` units (trial: up to 5 cities; free API key: up to 10 cities) | `origin`, `destination`, `date`, `max_destinations`, `carry_on_only`, `max_layover_minutes`, `with_booking_summary` | Compare nonstop baseline vs. hidden-city (skiplagging) itineraries with carry-on & pre-exit layover guardrails |
 
 ---
 

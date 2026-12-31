@@ -54,7 +54,9 @@ def call(name, arguments):
         raise ValueError('Unknown tool')
     if name == HIDDEN:
         print(WARNING, file=sys.stderr)
-        arguments['max_destinations'] = min(10, int(arguments.get('max_destinations', 10)))
+        if arguments.get('max_destinations') is not None:
+            cap = 10 if os.getenv('FLIGHT_SCOUT_API_KEY') else 5
+            arguments['max_destinations'] = min(cap, int(arguments['max_destinations']))
     result = rpc('tools/call', name=name, arguments=arguments)
     text = result['content'][0]['text']
     if result.get('isError'):
